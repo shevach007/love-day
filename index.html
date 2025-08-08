@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ט"ו באב שמח — הגלריה שלנו ❤️</title>
+  <style>
+    :root{
+      --bg:#0f1020; --card:#16172b; --text:#f6f7ff; --muted:#cbd3ff; --accent:#ff6ea6; --accent-2:#8cd3ff;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 800px at 20% -10%, rgba(255,110,166,.15), transparent 60%),
+                  radial-gradient(900px 700px at 120% 10%, rgba(140,211,255,.15), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      font:16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans Hebrew", "Rubik", "Heebo", "Noto Sans";
+      overflow-x:hidden;
+    }
+    header{max-width:1000px;margin:40px auto 20px;padding:24px;background:linear-gradient(180deg, rgba(255,110,166,.18), rgba(140,211,255,.12));border:1px solid rgba(255,255,255,.1);border-radius:24px;backdrop-filter: blur(6px)}
+    header h1{margin:0 0 6px; font-size:clamp(28px, 6vw, 44px)}
+    header p{margin:0; color:var(--muted)}
+    .controls{display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:18px}
+    .group{display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); padding:10px 12px; border-radius:14px}
+    .btn{appearance:none;border:0;padding:10px 14px;border-radius:12px;cursor:pointer;background:var(--card);color:var(--text);font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08)}
+    .btn:hover{transform:translateY(-1px)}
+    .btn.primary{background:linear-gradient(90deg, var(--accent), var(--accent-2)); color:#0b0b0f}
+    .hint{font-size:13px;color:var(--muted)}
+    select,input[type=number]{background:var(--card);color:var(--text);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 10px}
+
+    .uploader{max-width:1000px;margin:10px auto 22px;padding:18px;border:2px dashed rgba(255,255,255,.18);border-radius:20px;text-align:center;background:rgba(255,255,255,.03)}
+    .uploader.drag{background:rgba(255,255,255,.07)}
+    .uploader input[type=file]{display:none}
+    .uploader label{display:inline-block}
+
+    .gallery{max-width:1100px;margin:0 auto 80px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;padding:0 14px}
+    .card{background:var(--card);border-radius:18px;overflow:hidden;position:relative;border:1px solid rgba(255,255,255,.06);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+    .card img{width:100%;height:100%;object-fit:cover;display:block}
+
+    /* Lightbox */
+    .lightbox{position:fixed;inset:0;background:rgba(5,6,12,.9);display:none;align-items:center;justify-content:center;z-index:50}
+    .lightbox.active{display:flex}
+    .lightbox img{max-width:92vw;max-height:84vh;border-radius:12px;box-shadow:0 8px 40px rgba(0,0,0,.5)}
+    .nav{position:fixed;inset:0;pointer-events:none}
+    .nav button{pointer-events:auto}
+    .nav .prev,.nav .next{position:absolute;top:50%;transform:translateY(-50%)}
+    .nav .prev{right:18px} .nav .next{left:18px}
+    .nav .close{position:absolute;top:14px;left:14px}
+
+    footer{color:var(--muted);text-align:center;margin:40px 0 60px}
+
+    /* Hearts */
+    .heart{position:fixed;width:14px;height:14px;background:var(--accent);transform:rotate(45deg);opacity:.85;pointer-events:none;z-index:60}
+    .heart:before,.heart:after{content:"";position:absolute;width:14px;height:14px;background:var(--accent);border-radius:50%}
+    .heart:before{right:-7px}
+    .heart:after{bottom:-7px}
+
+    /* Delete button on photos */
+    .delete-btn{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:16px;line-height:20px;display:flex;align-items:center;justify-content:center}
+    .delete-btn:hover{background:rgba(255,0,0,.8)}
+
+    /* Hide original music input; keep label as button */
+    #musicFiles{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    label[for="musicFiles"]{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#0b0b0f;padding:10px 14px;border-radius:12px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25);transition:transform .12s ease, filter .12s ease}
+    label[for="musicFiles"]:hover{transform:translateY(-1px);filter:brightness(1.05)}
+
+    /* Confetti (simple circles) */
+    .confetti{position:fixed;top:-10px;width:8px;height:8px;border-radius:50%;opacity:.9;z-index:55}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ט"ו באב שמח ❤️</h1>
+    <p id="subtitle">גלריה קטנה רק בשבילנו. הוסיפי תמונות ושיר אהוב.</p>
+
+    <div class="controls">
+      <button id="playHearts" class="btn">שחררי לבבות ✨</button>
+
+      <div class="group">
+        <button id="slideshowToggle" class="btn">התחילי מצגת ▶️</button>
+        <label class="hint">כל <input id="slideMs" type="number" min="1500" step="500" value="4000" style="width:84px"> אלפיות שנייה</label>
+        <label class="hint"><input type="checkbox" id="shuffleChk"> אקראי</label>
+        <label class="hint"><input type="checkbox" id="partyMode"> מצב חגיגה 🎉</label>
+      </div>
+
+      <div class="group">
+        <button id="playMusic" class="btn">נגן ▶️</button>
+        <button id="pauseMusic" class="btn">הפסק ⏸️</button>
+        <button id="prevTrack" class="btn">⏮️</button>
+        <button id="nextTrack" class="btn">⏭️</button>
+        <label for="musicFiles">🎵 בחרי שירים</label>
+        <input id="musicFiles" type="file" accept="audio/*" multiple />
+        <select id="trackPicker"><option value="">אין שירים עדיין</option></select>
+        <span class="hint" id="trackName">לא נבחר שיר</span>
+      </div>
+    </div>
+    <p class="hint">טיפ: ייתכן שנדרש קליק ראשון לניגון. התחל/י מצגת והדליקי "מצב חגיגה" ללבבות וקונפטי בזמן המצגת.</p>
+  </header>
+
+  <section class="uploader" id="dropZone">
+    <label class="btn primary" for="photoInput">הוסיפי תמונות</label>
+    <input id="photoInput" type="file" accept="image/*" multiple />
+    <p class="hint">או גררי ושחררי תמונות כאן</p>
+  </section>
+
+  <main class="gallery" id="gallery"></main>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <img id="lightImg" alt=""/>
+    <div class="nav">
+      <button class="btn close" id="closeLb">✕ סגירה</button>
+      <button class="btn prev" id="prevLb">◀</button>
+      <button class="btn next" id="nextLb">▶</button>
+    </div>
+  </div>
+
+  <footer>
+    עשוי באהבה על ידי <span id="names">את ואני</span>.
+  </footer>
+
+  <audio id="audio" preload="none"></audio>
+
+  <script>
+    // ===== Helper =====
+    const el = (tag, cls, props={}) => Object.assign(Object.assign(document.createElement(tag), {className:cls||""}), props);
+
+    // ===== Gallery logic =====
+    const gallery = document.getElementById('gallery');
+    const input = document.getElementById('photoInput');
+    const dropZone = document.getElementById('dropZone');
+
+    let images = []; // {src, name}
+    let lbIndex = 0;
+
+    function addFiles(fileList){
+      [...fileList].forEach(f=>{
+        if(!f.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+          const src = e.target.result;
+          images.push({src, name:f.name});
+          const card = el('div','card');
+          const img = el('img','',{src, alt: f.name});
+          const delBtn = el('button','delete-btn',{innerHTML:'×'});
+          delBtn.addEventListener('click',(ev)=>{
+            ev.stopPropagation();
+            const idx = images.findIndex(im=>im.src===src);
+            if(idx>-1){ images.splice(idx,1); gallery.removeChild(card); }
+          });
+          card.appendChild(img);
+          card.appendChild(delBtn);
+          const thisIndex = images.length-1;
+          card.addEventListener('click', () => openLightbox(thisIndex));
+          gallery.appendChild(card);
+        };
+        reader.readAsDataURL(f);
+      });
+    }
+
+    input.addEventListener('change', e => addFiles(e.target.files));
+    ;['dragenter','dragover'].forEach(ev=>dropZone.addEventListener(ev, e=>{e.preventDefault(); dropZone.classList.add('drag')}));
+    ;['dragleave','drop'].forEach(ev=>dropZone.addEventListener(ev, e=>{e.preventDefault(); dropZone.classList.remove('drag')}));
+    dropZone.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+
+    // ===== Lightbox =====
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightImg');
+    const prevBtn = document.getElementById('prevLb');
+    const nextBtn = document.getElementById('nextLb');
+    const closeBtn = document.getElementById('closeLb');
+
+    function openLightbox(i){
+      if(!images.length) return;
+      lbIndex = (i+images.length)%images.length;
+      lbImg.src = images[lbIndex].src;
+      lb.classList.add('active');
+      lb.setAttribute('aria-hidden','false');
+    }
+    function closeLightbox(){ lb.classList.remove('active'); lb.setAttribute('aria-hidden','true'); stopSlideshow(); stopParty(); }
+    function nav(delta){ if(!images.length) return; openLightbox(lbIndex+delta); }
+
+    prevBtn.addEventListener('click', ()=>{ stopSlideshow(true); nav(1); });
+    nextBtn.addEventListener('click', ()=>{ stopSlideshow(true); nav(-1); });
+    closeBtn.addEventListener('click', closeLightbox);
+    lb.addEventListener('click', (e)=>{ if(e.target===lb) closeLightbox(); });
+    window.addEventListener('keydown', (e)=>{
+      if(lb.classList.contains('active')){
+        if(e.key==='Escape') closeLightbox();
+        if(e.key==='ArrowLeft') { stopSlideshow(true); nav(1);} 
+        if(e.key==='ArrowRight') { stopSlideshow(true); nav(-1);} 
+      }
+    });
+
+    // ===== Slideshow =====
+    const slideshowToggle = document.getElementById('slideshowToggle');
+    const slideMsInput = document.getElementById('slideMs');
+    const shuffleChk = document.getElementById('shuffleChk');
+    const partyChk = document.getElementById('partyMode');
+
+    let slideshowTimer = null;
+    function startSlideshow(){
+      if(!images.length) return;
+      if(!lb.classList.contains('active')) openLightbox(0);
+      const ms = Math.max(1500, parseInt(slideMsInput.value||4000,10));
+      clearInterval(slideshowTimer);
+      slideshowTimer = setInterval(()=>{
+        if(!images.length) return;
+        if(shuffleChk.checked){
+          let next = lbIndex;
+          while(next===lbIndex && images.length>1){ next = Math.floor(Math.random()*images.length); }
+          openLightbox(next);
+        } else {
+          nav(-1); // RTL: מדלגים אחורה כדי להרגיש טבעי בחצים
+        }
+        if(partyChk.checked){ burstHearts(18); sprinkleConfetti(14); }
+      }, ms);
+      slideshowToggle.textContent = 'עצור מצגת ⏸️';
+      if(partyChk.checked) startParty();
+    }
+    function stopSlideshow(soft){ clearInterval(slideshowTimer); slideshowTimer=null; if(!soft) slideshowToggle.textContent = 'התחילי מצגת ▶️'; }
+    slideshowToggle.addEventListener('click', ()=>{ if(slideshowTimer) stopSlideshow(); else startSlideshow(); });
+
+    // ===== Music controls with picker =====
+    const audio = document.getElementById('audio');
+    const musicFiles = document.getElementById('musicFiles');
+    const trackPicker = document.getElementById('trackPicker');
+    const playBtn = document.getElementById('playMusic');
+    const pauseBtn = document.getElementById('pauseMusic');
+    const prevTrack = document.getElementById('prevTrack');
+    const nextTrack = document.getElementById('nextTrack');
+    const trackName = document.getElementById('trackName');
+
+    const playlist = []; // {name, url}
+    let currentTrack = -1;
+
+    function setTrack(i){
+      if(i<0 || i>=playlist.length) return;
+      currentTrack = i;
+      audio.src = playlist[i].url;
+      audio.loop = true;
+      trackPicker.value = String(i);
+      trackName.textContent = playlist[i].name;
+    }
+    function addTracks(files){
+      [...files].forEach((f)=>{ if(!f.type.startsWith('audio/')) return; const url = URL.createObjectURL(f); playlist.push({name:f.name, url}); });
+      trackPicker.innerHTML='';
+      if(!playlist.length){ trackPicker.appendChild(el('option','',{value:'',textContent:'אין שירים עדיין'})); return; }
+      playlist.forEach((t,idx)=>{ trackPicker.appendChild(el('option','',{value:String(idx), textContent:t.name})); });
+      if(currentTrack===-1) setTrack(0);
+    }
+    musicFiles.addEventListener('change', ()=> addTracks(musicFiles.files));
+    trackPicker.addEventListener('change', ()=>{ const i = parseInt(trackPicker.value,10); if(!Number.isNaN(i)) setTrack(i); });
+    prevTrack.addEventListener('click', ()=>{ if(!playlist.length) return; const i=(currentTrack-1+playlist.length)%playlist.length; setTrack(i); audio.play(); });
+    nextTrack.addEventListener('click', ()=>{ if(!playlist.length) return; const i=(currentTrack+1)%playlist.length; setTrack(i); audio.play(); });
+    playBtn.addEventListener('click', ()=> audio.play());
+    pauseBtn.addEventListener('click', ()=> audio.pause());
+
+    // ===== Hearts & Confetti utilities =====
+    const playHearts = document.getElementById('playHearts');
+    function heartAt(x,y){
+      const h = el('div','heart');
+      h.style.left = x+"px"; h.style.top = y+"px";
+      const scale = 0.6 + Math.random()*1.4;
+      h.style.transform = `translate(50%,-50%) rotate(45deg) scale(${scale})`;
+      document.body.appendChild(h);
+      const dy = 60 + Math.random()*140;
+      const dx = (Math.random()-.5)*120;
+      h.animate([
+        { transform: `translate(50%,-50%) rotate(45deg) scale(${scale})`, opacity: .95 },
+        { transform: `translate(calc(50% - ${dx}px), calc(-50% - ${dy}px)) rotate(45deg) scale(${scale*1.15})`, opacity:0 }
+      ], { duration: 2000 + Math.random()*1200, easing:'ease-out' }).onfinish = ()=> h.remove();
+    }
+    function burstHearts(n=20){
+      const cx = innerWidth/2; const cy = innerHeight*0.75;
+      for(let i=0;i<n;i++) setTimeout(()=>heartAt(cx + (Math.random()-.5)*200, cy + (Math.random()-.5)*80), i*30);
+    }
+    playHearts.addEventListener('click', ()=> burstHearts(30));
+
+    // Simple confetti
+    const confettiColors = ['#ffd166','#06d6a0','#118ab2','#ef476f','#fff'];
+    function dropConfetti(){
+      const c = el('div','confetti');
+      const size = 6+Math.random()*6; c.style.width=c.style.height=size+'px';
+      c.style.background = confettiColors[Math.floor(Math.random()*confettiColors.length)];
+      c.style.left = Math.random()*innerWidth + 'px';
+      document.body.appendChild(c);
+      const finalY = innerHeight + 40; const drift = (Math.random()-.5)*120;
+      c.animate([
+        { transform:'translate(0, -20px) rotate(0deg)', opacity: .95 },
+        { transform:`translate(${drift}px, ${finalY}px) rotate(${360*Math.random()}deg)`, opacity: .1 }
+      ], { duration: 2400 + Math.random()*1200, easing:'ease-in' }).onfinish = ()=> c.remove();
+    }
+
+    let partyTimer=null;
+    function startParty(){ if(partyTimer) return; partyTimer = setInterval(()=>{ dropConfetti(); }, 180); }
+    function stopParty(){ clearInterval(partyTimer); partyTimer=null; }
+
+    // ===== Personalize =====
+    document.getElementById('names').textContent = 'את ואני';
+    document.getElementById('subtitle').textContent = 'גלריה קטנה רק בשבילנו. הוסיפי תמונות ושיר אהוב.';
+  </script>
+</body>
+</html>
